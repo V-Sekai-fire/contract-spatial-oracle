@@ -171,8 +171,8 @@ theorem same_cell_same_origin (n1 n2 prefixDepth : Nat)
 theorem different_cells_disjoint (n1 n2 prefixDepth : Nat)
     (h : n1 / cellWidthNorm prefixDepth ≠ n2 / cellWidthNorm prefixDepth) :
     cellOrigin n1 prefixDepth ≠ cellOrigin n2 prefixDepth := by
-  simp [cellOrigin]
   intro heq
+  simp only [cellOrigin] at heq
   exact h (Nat.eq_of_mul_eq_mul_right (cellWidthNorm_pos prefixDepth) heq)
 
 -- ── Connection to MortonSpan ─────────────────────────────────────────────────
