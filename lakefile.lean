@@ -13,16 +13,12 @@ lean_lib Shared where
 -- ReBAC authorization core. Formulas reference Relativistic; known core->core
 -- leak tracked in PredictiveBvh/ports/sibling-repos.txt (TODO invert via a port).
 require «lean-rebac-core» from git
-  "https://github.com/v-sekai-multiplayer-fabric/lean-rebac-core.git" @ "main"
+  "https://github.com/V-Sekai-archive/entities-lean-rebac.git" @ "main"
 
--- AmoLean E-graph optimizer + flat ECS-style E-node/E-class storage.
-require «truth_research_zk» from git
-  "https://github.com/V-Sekai-fire/truth_research_zk.git" @ "main"
-
--- Plausible-driven iterative-deepening witness search: used to hill-climb
--- maximum concurrent players per zone.
-require «plausible-witness-dag» from git
-  "https://github.com/fire/plausible-witness-dag.git" @ "160b94c9c6eed3bb9ebffce919fc6f989dcafba8"
+-- AmoLean E-graph optimizer + flat ECS-style E-node/E-class storage,
+-- provided by the trust-lean package (Lean v4.34.1) via its AmoLean lib.
+require «TrustLean» from git
+  "https://github.com/V-Sekai-fire/trust-lean.git" @ "main"
 
 -- The predictive spatial-oracle hexagon (ghost expansion + SAH + broadphase).
 lean_lib PredictiveBvh where
@@ -39,10 +35,4 @@ lean_lib Research where
 @[default_target]
 lean_exe «bvh-codegen» where
   root := `PredictiveBvh.adapters.CodeGen
-  supportInterpreter := true
-
--- Zone concurrency hill-climber: uses plausible-witness-dag to find max
--- concurrent players per zone within a work budget.
-lean_exe «zone-concurrency-bench» where
-  root := `PredictiveBvh.bench.ZoneConcurrency
   supportInterpreter := true

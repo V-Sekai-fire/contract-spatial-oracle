@@ -118,9 +118,9 @@ template <typename T>
 static inline T surface_area(T w, T h, T d) {
     T t0 = (w * h);
     T t1 = (h * d);
-    T t2 = (t0 + t1);
-    T t3 = (w * d);
-    T t4 = (t2 + t3);
+    T t2 = (w * d);
+    T t3 = (t1 + t2);
+    T t4 = (t0 + t3);
     T t5 = (T(2) * t4);
     return t5;
 }
@@ -129,25 +129,25 @@ static inline T surface_area(T w, T h, T d) {
 template <typename T>
 static inline T ghost_aabb_min(T center, T ext, T v, T a_half, T tau) {
     T t0 = (T(-1) * ext);
-    T t1 = (center + t0);
-    T t2 = (v * tau);
-    T t3 = (a_half * tau);
-    T t4 = (t3 * tau);
-    T t5 = (t2 + t4);
-    T t6 = (T(-1) * t5);
-    T t7 = (t1 + t6);
+    T t1 = (v * tau);
+    T t2 = (a_half * tau);
+    T t3 = (t2 * tau);
+    T t4 = (t1 + t3);
+    T t5 = (T(-1) * t4);
+    T t6 = (t0 + t5);
+    T t7 = (center + t6);
     return t7;
 }
 
 /* Ghost AABB max bound per axis. Proved: expansion_covers_k_ticks */
 template <typename T>
 static inline T ghost_aabb_max(T center, T ext, T v, T a_half, T tau) {
-    T t0 = (center + ext);
-    T t1 = (v * tau);
-    T t2 = (a_half * tau);
-    T t3 = (t2 * tau);
-    T t4 = (t1 + t3);
-    T t5 = (t0 + t4);
+    T t0 = (v * tau);
+    T t1 = (a_half * tau);
+    T t2 = (t1 * tau);
+    T t3 = (t0 + t2);
+    T t4 = (ext + t3);
+    T t5 = (center + t4);
     return t5;
 }
 
@@ -157,10 +157,10 @@ template <typename T>
 static inline T pbvh_plane_corner_val(T nx, T ny, T nz, T d, T x, T y, T z) {
     T t0 = (nx * x);
     T t1 = (ny * y);
-    T t2 = (t0 + t1);
-    T t3 = (nz * z);
-    T t4 = (t2 + t3);
-    T t5 = (t4 + d);
+    T t2 = (nz * z);
+    T t3 = (t2 + d);
+    T t4 = (t1 + t3);
+    T t5 = (t0 + t4);
     return t5;
 }
 
@@ -375,29 +375,29 @@ static inline T pbvh_eml_c7_segment_boundary_gap(T v_funnel, T v_max, T delta) {
 template <typename T>
 static inline T predictive_cost(T min_x, T max_x, T min_y, T max_y, T min_z, T max_z, T vx, T vy, T vz, T ax, T ay, T az, T ticks_ahead) {
     T t0 = (T(-1) * min_x);
-    T t1 = (max_x + t0);
-    T t2 = (vx * ticks_ahead);
-    T t3 = (t1 + t2);
-    T t4 = (ticks_ahead * ticks_ahead);
-    T t5 = (ax * t4);
-    T t6 = (t3 + t5);
+    T t1 = (vx * ticks_ahead);
+    T t2 = (ticks_ahead * ticks_ahead);
+    T t3 = (ax * t2);
+    T t4 = (t1 + t3);
+    T t5 = (t0 + t4);
+    T t6 = (max_x + t5);
     T t7 = (T(-1) * min_y);
-    T t8 = (max_y + t7);
-    T t9 = (vy * ticks_ahead);
+    T t8 = (vy * ticks_ahead);
+    T t9 = (ay * t2);
     T t10 = (t8 + t9);
-    T t11 = (ay * t4);
-    T t12 = (t10 + t11);
+    T t11 = (t7 + t10);
+    T t12 = (max_y + t11);
     T t13 = (t6 * t12);
     T t14 = (T(-1) * min_z);
-    T t15 = (max_z + t14);
-    T t16 = (vz * ticks_ahead);
+    T t15 = (vz * ticks_ahead);
+    T t16 = (az * t2);
     T t17 = (t15 + t16);
-    T t18 = (az * t4);
-    T t19 = (t17 + t18);
+    T t18 = (t14 + t17);
+    T t19 = (max_z + t18);
     T t20 = (t12 * t19);
-    T t21 = (t13 + t20);
-    T t22 = (t6 * t19);
-    T t23 = (t21 + t22);
+    T t21 = (t6 * t19);
+    T t22 = (t20 + t21);
+    T t23 = (t13 + t22);
     T t24 = (T(2) * t23);
     T t25 = (t24 + T(1));
     return t25;
@@ -511,15 +511,15 @@ static inline T bvh_h00(T numer, T denom) {
     T t3 = (denom * denom);
     T t4 = (t2 * t3);
     T t5 = (T(-1) * t4);
-    T t6 = (t0 + t5);
-    T t7 = pow_int_T(numer, 4);
-    T t8 = (T(15) * t7);
-    T t9 = (t8 * denom);
-    T t10 = (t6 + t9);
-    T t11 = pow_int_T(numer, 5);
-    T t12 = (T(6) * t11);
-    T t13 = (T(-1) * t12);
-    T t14 = (t10 + t13);
+    T t6 = pow_int_T(numer, 4);
+    T t7 = (T(15) * t6);
+    T t8 = (t7 * denom);
+    T t9 = pow_int_T(numer, 5);
+    T t10 = (T(6) * t9);
+    T t11 = (T(-1) * t10);
+    T t12 = (t8 + t11);
+    T t13 = (t5 + t12);
+    T t14 = (t0 + t13);
     return t14;
 }
 
@@ -533,10 +533,10 @@ static inline T bvh_h01(T numer, T denom) {
     T t5 = (T(15) * t4);
     T t6 = (t5 * denom);
     T t7 = (T(-1) * t6);
-    T t8 = (t3 + t7);
-    T t9 = pow_int_T(numer, 5);
-    T t10 = (T(6) * t9);
-    T t11 = (t8 + t10);
+    T t8 = pow_int_T(numer, 5);
+    T t9 = (T(6) * t8);
+    T t10 = (t7 + t9);
+    T t11 = (t3 + t10);
     return t11;
 }
 
@@ -549,15 +549,15 @@ static inline T bvh_h10(T numer, T denom) {
     T t4 = (denom * denom);
     T t5 = (t3 * t4);
     T t6 = (T(-1) * t5);
-    T t7 = (t1 + t6);
-    T t8 = pow_int_T(numer, 4);
-    T t9 = (T(8) * t8);
-    T t10 = (t9 * denom);
-    T t11 = (t7 + t10);
-    T t12 = pow_int_T(numer, 5);
-    T t13 = (T(3) * t12);
-    T t14 = (T(-1) * t13);
-    T t15 = (t11 + t14);
+    T t7 = pow_int_T(numer, 4);
+    T t8 = (T(8) * t7);
+    T t9 = (t8 * denom);
+    T t10 = pow_int_T(numer, 5);
+    T t11 = (T(3) * t10);
+    T t12 = (T(-1) * t11);
+    T t13 = (t9 + t12);
+    T t14 = (t6 + t13);
+    T t15 = (t1 + t14);
     return t15;
 }
 
@@ -570,11 +570,11 @@ static inline T bvh_h11(T numer, T denom) {
     T t4 = pow_int_T(numer, 4);
     T t5 = (T(7) * t4);
     T t6 = (t5 * denom);
-    T t7 = (t3 + t6);
-    T t8 = pow_int_T(numer, 5);
-    T t9 = (T(3) * t8);
-    T t10 = (T(-1) * t9);
-    T t11 = (t7 + t10);
+    T t7 = pow_int_T(numer, 5);
+    T t8 = (T(3) * t7);
+    T t9 = (T(-1) * t8);
+    T t10 = (t6 + t9);
+    T t11 = (t3 + t10);
     return t11;
 }
 
@@ -588,14 +588,14 @@ static inline T bvh_h20(T numer, T denom) {
     T t5 = (denom * denom);
     T t6 = (t4 * t5);
     T t7 = (T(-1) * t6);
-    T t8 = (t2 + t7);
-    T t9 = pow_int_T(numer, 4);
-    T t10 = (T(3) * t9);
-    T t11 = (t10 * denom);
-    T t12 = (t8 + t11);
-    T t13 = pow_int_T(numer, 5);
-    T t14 = (T(-1) * t13);
-    T t15 = (t12 + t14);
+    T t8 = pow_int_T(numer, 4);
+    T t9 = (T(3) * t8);
+    T t10 = (t9 * denom);
+    T t11 = pow_int_T(numer, 5);
+    T t12 = (T(-1) * t11);
+    T t13 = (t10 + t12);
+    T t14 = (t7 + t13);
+    T t15 = (t2 + t14);
     return t15;
 }
 
@@ -608,9 +608,9 @@ static inline T bvh_h21(T numer, T denom) {
     T t4 = (T(2) * t3);
     T t5 = (t4 * denom);
     T t6 = (T(-1) * t5);
-    T t7 = (t2 + t6);
-    T t8 = pow_int_T(numer, 5);
-    T t9 = (t7 + t8);
+    T t7 = pow_int_T(numer, 5);
+    T t8 = (t6 + t7);
+    T t9 = (t2 + t8);
     return t9;
 }
 
