@@ -22,7 +22,7 @@ import PredictiveBvh.core.Resources
 -- Run:  lake exe bvh-codegen
 -- ============================================================================
 
-open AmoLean
+open AmoLean hiding llLitC llToC generateCFn
 
 private instance : Add (Expr Int) where add a b := .add a b
 private instance : Mul (Expr Int) where mul a b := .mul a b
@@ -144,7 +144,7 @@ private def ghostAabbMaxExpr : Expr Int :=
 
 /-- Evaluate an Expr Int with a variable environment -/
 private def evalExpr (env : VarId → Int) (e : Expr Int) : Int :=
-  Expr.denote env (opt e)
+  AmoLean.denote env (opt e)
 
 -- Reference entity: [minX=100, maxX=200, minY=50, maxY=150, minZ=0, maxZ=300,
 --                    vx=10, vy=20, vz=5, ax=2, ay=3, az=1, ticks_ahead=20]

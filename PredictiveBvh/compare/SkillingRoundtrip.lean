@@ -23,13 +23,13 @@ import Shared.Types
 
 theorem xor_self_cancel (a : Nat) : a ^^^ a = 0 := Nat.xor_self a
 
-theorem xor_cancel_right (a b : Nat) : (a ^^^ b) ^^^ b = a := by
+theorem sk_xor_cancel_right (a b : Nat) : (a ^^^ b) ^^^ b = a := by
   rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
 
-theorem xor_cancel_left (a b : Nat) : b ^^^ (b ^^^ a) = a := by
+theorem sk_xor_cancel_left (a b : Nat) : b ^^^ (b ^^^ a) = a := by
   rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
 
-theorem xor_zero (a : Nat) : a ^^^ 0 = a := Nat.xor_zero a
+theorem sk_xor_zero (a : Nat) : a ^^^ 0 = a := Nat.xor_zero a
 
 -- ── Stage 2: Gray encode/decode ─────────────────────────────────────────────
 -- Forward Gray: y' = y ^^^ x,  z' = z ^^^ y'
@@ -50,7 +50,7 @@ def grayDecode (x y' z' : Nat) : Nat × Nat × Nat :=
 theorem gray_roundtrip (x y z : Nat) :
     grayDecode x (grayEncode x y z).2.1 (grayEncode x y z).2.2 = (x, y, z) := by
   simp only [grayEncode, grayDecode]
-  simp [xor_cancel_right]
+  simp [sk_xor_cancel_right]
 
 -- ── Stage 4: Single exchange step ───────────────────────────────────────────
 -- exchange(x, a, q, p): if a &&& q ≠ 0 then (x ^^^ p, a) else swap low bits

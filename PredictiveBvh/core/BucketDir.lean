@@ -131,30 +131,37 @@ theorem query_b_excludes_before_window
 
 -- ── Bucket count matches BucketBound ─────────────────────────────────────────
 
-/-- For-loop body that only modifies the array via `set!` preserves its size,
-    provided every bucket index lies below the array bound. -/
-private theorem forIn_set!_pres {α γ : Type} [Inhabited α] (B : Nat) (l : List Nat)
-    (hbound : ∀ b ∈ l, b < B)
-    (body : Nat → MProd (Array α) Nat → Id (γ × MProd (Array α) Nat))
-    (hbody : ∀ b s, s.fst.size = B → b < B →
-             (Id.run (body b s)).2.fst.size = B) :
-    ∀ (init : MProd (Array α) Nat), init.fst.size = B →
-    (Id.run (forIn (m := Id) l init (fun b r => do
-      let res ← body b r
-      pure (ForInStep.yield res.2)))).fst.size = B := by
+/-- Pull the carried state out of a `ForInStep`, regardless of yield/done. -/
+private def forInStepVal {σ : Type} : ForInStep σ → σ
+  | .yield s => s
+  | .done s  => s
+
+/-- A `for`-loop over a `List` whose every body step preserves `.fst.size`
+    yields a final state of the same `.fst.size`. Stated over a bare body that
+    returns a `ForInStep`, so it unifies first-order with the loop the
+    `do`-elaborator produces (robust across the v4.30→v4.34 desugaring of the
+    nested `while`). -/
+private theorem forIn_size_inv {α : Type} [Inhabited α] (B : Nat)
+    (body : Nat → (Array α × Nat) → Id (ForInStep (Array α × Nat)))
+    (hbody : ∀ b s, (Prod.fst s).size = B →
+             (forInStepVal (Id.run (body b s))).1.size = B) :
+    ∀ (l : List Nat) (init : Array α × Nat), init.1.size = B →
+    (Id.run (forIn (m := Id) l init body)).1.size = B := by
+  intro l
   induction l with
-  | nil => intro init hinit; simp; exact hinit
-  | cons head tail ih =>
+  | nil => intro init hinit; simpa using hinit
+  | cons a as ih =>
     intro init hinit
-    have hb : head < B := hbound head List.mem_cons_self
-    rw [List.forIn_cons]
-    show (Id.run (do
-      let res ← body head init
-      forIn (m := Id) tail res.2 (fun b r => do
-        let res ← body b r
-        pure (ForInStep.yield res.2)))).fst.size = B
-    apply ih (fun c hc => hbound c (List.mem_cons.mpr (Or.inr hc)))
-    exact hbody head init hinit hb
+    have hstep := hbody a init hinit
+    cases hb : body a init with
+    | done x =>
+      simp only [hb, Id.run, forInStepVal] at hstep
+      rw [List.forIn_cons, hb]
+      exact hstep
+    | yield x =>
+      simp only [hb, Id.run, forInStepVal] at hstep
+      rw [List.forIn_cons, hb]
+      exact ih x hstep
 
 /-- The number of buckets from buildBucketDir matches BucketBound.bucketDirSize / 2. -/
 theorem buildBucketDir_size (sorted : SortedLeaves) (mortonOf : Nat → Nat)
@@ -166,21 +173,19 @@ theorem buildBucketDir_size (sorted : SortedLeaves) (mortonOf : Nat → Nat)
   -- The Id.run do block initializes `dir` to `Array.replicate B (0,0)` (size B)
   -- and the for-loop only updates `dir` via `set!` at index `b ∈ List.range B`.
   -- Since `b < B = dir.size`, each `set!` preserves the array size.
-  refine forIn_set!_pres (1 <<< bucketBits) (List.range (1 <<< bucketBits))
-    (fun _ hb => List.mem_range.mp hb)
-    (fun b r => do
-      let lo := r.snd
-      let mut j' := r.snd
-      while _h : j' < sorted.size ∧
-          bucketOf (mortonOf sorted[j']!) bucketBits = b do
-        j' := j' + 1
-      pure ((), ⟨r.fst.set! b (lo, j'), j'⟩))
-    ?_ ⟨Array.replicate (1 <<< bucketBits) (0, 0), 0⟩ Array.size_replicate
-  intro b s hsize hb
-  show (s.fst.set! b _).size = 1 <<< bucketBits
-  have hblt : b < s.fst.size := hsize ▸ hb
-  rw [Array.set!_eq_setIfInBounds, Array.size_setIfInBounds]
-  exact hsize
+  -- Strip the outer `do { for ...; return dir }` wrapper down to the bare loop.
+  change (Id.run (forIn (m := Id) (List.range (1 <<< bucketBits))
+      ((Array.replicate (1 <<< bucketBits) (0, 0), 0) : Array (Nat × Nat) × Nat) _)).1.size
+    = 1 <<< bucketBits
+  apply forIn_size_inv (1 <<< bucketBits)
+  -- hbody: one iteration sets `dir` via `set!` (size-preserving) and only
+  -- mutates the scan cursor `j`; the yielded `.1` is `s.1.set! b _`.
+  · intro b s hsize
+    show (s.1.set! b _).size = 1 <<< bucketBits
+    rw [Array.set!_eq_setIfInBounds, Array.size_setIfInBounds]
+    exact hsize
+  -- init: `Array.replicate B (0,0)` has size B.
+  · exact Array.size_replicate
 
 -- ── Average-bucket-size bound (from BucketBound) ─────────────────────────────
 
